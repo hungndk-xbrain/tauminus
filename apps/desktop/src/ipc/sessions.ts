@@ -7,6 +7,7 @@ import {
   type AnswerSpec,
   type CommandError,
   type EndpointSpec,
+  type EndView,
   type ErrorCode,
   type GridSize,
   type HostOpenKind,
@@ -28,6 +29,7 @@ import {
 export type {
   AnswerSpec,
   EndpointSpec,
+  EndView,
   ErrorCode,
   GridSize,
   LocalShellView,
@@ -514,6 +516,16 @@ export interface RuntimeClient {
    * the page can be shown.
    */
   windowsPage(control: number, query: string, offset: number, limit: number): Promise<WindowPage>;
+  /**
+   * Ends the session `key` on `hostId` if its server and `witness` still
+   * match, forwarding any SSH prompts through `onPrompt`.
+   */
+  end(
+    hostId: string,
+    key: SessionKeyView,
+    witness: number,
+    onPrompt?: PromptHandler,
+  ): Promise<EndView>;
 }
 
 export const tauriRuntime: RuntimeClient = {
@@ -521,4 +533,6 @@ export const tauriRuntime: RuntimeClient = {
   detach: (control) => done(commands.runtimeDetach(control)),
   windowsPage: (control, query, offset, limit) =>
     unwrap(commands.runtimeWindows(control, query, offset, limit)),
+  end: (hostId, key, witness, onPrompt) =>
+    unwrap(commands.runtimeEnd(hostId, key, witness, promptChannel(onPrompt))),
 };
