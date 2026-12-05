@@ -622,7 +622,7 @@ export class RuntimeTabs {
   async end(paneId: PaneId, onPrompt?: PromptHandler): Promise<EndOutcome> {
     const record = this.#recordOf(paneId);
     const spec = this.#host.workspace.terminal(paneId)?.spec;
-    if (record?.ended) return { kind: "none" };
+    if (record?.ended || record?.detached) return { kind: "none" };
     const target = record
       ? { hostId: record.hostId, label: record.label, key: record.key, witness: record.witness }
       : spec?.kind === "runtime" && spec.detached !== true
@@ -969,7 +969,9 @@ export class RuntimeTabs {
       attachState = "Reattaching";
     } else if (record.ended) attachState = "Ended";
     else if (record.path !== undefined) attachState = "Attached";
-    else attachState = "Attaching";
+    else if (this.#host.workspace.terminal(record.primary)?.getStatus().kind === "failed") {
+      attachState = "Failed";
+    } else attachState = "Attaching";
 
     return {
       hostId: record.hostId,

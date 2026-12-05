@@ -176,6 +176,7 @@ function inventoryAnswer(sessionNames: string[], failure?: string): SessionInven
       name,
       attached: 0,
       windows: [],
+      paneDirectories: [],
     })),
     skipped: 0,
     unassigned: sessionNames.length,

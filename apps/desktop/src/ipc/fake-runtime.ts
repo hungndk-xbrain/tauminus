@@ -100,6 +100,7 @@ const log: string[] = [];
 let checkFailure: string | null = null;
 /** The next create makes its session, and its reply is lost. */
 let loseCreateReply = false;
+let createReplyGate: Promise<void> | undefined;
 /** The next detach request is sent, and its end never arrives. */
 let loseDetach = false;
 /** The next create's first pane fails to attach, after its reply came. */
@@ -173,6 +174,7 @@ export const fakeRuntimeControls = {
     log.length = 0;
     checkFailure = null;
     loseCreateReply = false;
+    createReplyGate = undefined;
     loseDetach = false;
     failFirstPaneAttach = false;
     endOverride = null;
@@ -256,6 +258,10 @@ export const fakeRuntimeControls = {
   loseNextCreateReply() {
     loseCreateReply = true;
   },
+  /** Holds the next new session's reply after the session already exists. */
+  holdNextCreateReply(until: Promise<void>) {
+    createReplyGate = until;
+  },
   /** The next Detach is sent, then the link drops: its end never arrives. */
   loseNextDetach() {
     loseDetach = true;
@@ -293,9 +299,16 @@ export const fakeRuntimeControls = {
           index: w.index,
           name: w.name,
           panes: w.panes,
-          startDir: w.startDir ?? "/home/me",
-          currentDir: w.currentDir ?? "/home/me",
+          startDir: w.startDir === undefined ? "/home/me" : w.startDir,
+          currentDir: w.currentDir === undefined ? "/home/me" : w.currentDir,
         })),
+        paneDirectories: s.windows
+          .filter((w) => w.panes === 1)
+          .map((w) => ({
+            id: `%${w.index + 1}`,
+            startDir: w.startDir === undefined ? "/home/me" : w.startDir,
+            currentDir: w.currentDir === undefined ? "/home/me" : w.currentDir,
+          })),
       })),
     };
   },
@@ -479,6 +492,9 @@ export const fakeRuntime = {
         state.sessions.push(session);
         instance = state.instance;
         if (spec.token !== undefined) state.tokens.set(spec.token, session.id);
+        const gate = createReplyGate;
+        createReplyGate = undefined;
+        if (gate) await gate;
         if (loseCreateReply) {
           loseCreateReply = false;
           throw fail("check_failed", "The host did not answer.");

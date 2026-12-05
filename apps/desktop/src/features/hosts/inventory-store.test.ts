@@ -65,6 +65,7 @@ function view(scannedMs: number, names: string[] = []): SessionInventoryView {
       name,
       attached: 0,
       windows: [],
+      paneDirectories: [],
     })),
     skipped: 0,
     unassigned: null,

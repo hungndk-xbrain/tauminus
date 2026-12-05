@@ -98,6 +98,15 @@ struct SessionView {
     name: String,
     attached: u32,
     windows: Vec<WindowView>,
+    pane_directories: Vec<PaneDirectoryView>,
+}
+
+#[derive(Serialize, Type)]
+#[serde(rename_all = "camelCase")]
+struct PaneDirectoryView {
+    id: String,
+    start_dir: Option<String>,
+    current_dir: Option<String>,
 }
 
 #[derive(Serialize, Type)]
@@ -181,6 +190,15 @@ fn view(snapshot: Snapshot, new: u32) -> SessionInventoryView {
                         .unwrap_or(u32::MAX),
                         start_dir: w.start_dir.clone(),
                         current_dir: w.current_dir.clone(),
+                    })
+                    .collect(),
+                pane_directories: record
+                    .panes
+                    .iter()
+                    .map(|pane| PaneDirectoryView {
+                        id: pane.id.clone(),
+                        start_dir: pane.start_dir.clone(),
+                        current_dir: pane.current_dir.clone(),
                     })
                     .collect(),
             })
