@@ -1257,6 +1257,8 @@ button.tm-set-info {
   display: inline-flex;
   align-items: center;
   gap: var(--tm-space-2);
+  min-width: 0;
+  max-width: 100%;
   color: var(--tm-muted);
   font-size: var(--tm-fs-xs);
 }
